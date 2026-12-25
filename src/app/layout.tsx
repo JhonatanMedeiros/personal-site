@@ -1,0 +1,127 @@
+import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import { ThemeProvider } from '@/components/ThemeProvider';
+import { LocaleProvider } from '@/components/LocaleProvider';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { siteConfig } from '@/data/site';
+import './globals.css';
+
+const geistSans = Geist({
+	variable: '--font-geist-sans',
+	subsets: ['latin'],
+	display: 'swap',
+});
+
+const geistMono = Geist_Mono({
+	variable: '--font-geist-mono',
+	subsets: ['latin'],
+	display: 'swap',
+});
+
+export const metadata: Metadata = {
+	metadataBase: new URL(siteConfig.url),
+	title: {
+		default: `${siteConfig.fullName} — ${siteConfig.role}`,
+		template: `%s | ${siteConfig.fullName}`,
+	},
+	description: siteConfig.description,
+	keywords: [
+		'Jhonatan de Medeiros',
+		'Jhonatan Medeiros',
+		'Senior Software Engineer',
+		'Mercado Livre',
+		'Microfrontends',
+		'React',
+		'Angular',
+		'TypeScript',
+		'Node.js',
+		'Design Systems',
+		'Portfolio',
+	],
+	authors: [{ name: siteConfig.fullName, url: siteConfig.url }],
+	creator: siteConfig.fullName,
+	icons: {
+		icon: [
+			{ url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+			{ url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+		],
+		apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+	},
+	manifest: '/site.webmanifest',
+	openGraph: {
+		type: 'website',
+		locale: 'en_US',
+		alternateLocale: ['pt_BR'],
+		url: siteConfig.url,
+		title: `${siteConfig.fullName} — ${siteConfig.role}`,
+		description: siteConfig.description,
+		siteName: siteConfig.name,
+		images: [
+			{
+				url: siteConfig.profileImage,
+				alt: siteConfig.name,
+			},
+		],
+	},
+	twitter: {
+		card: 'summary_large_image',
+		title: `${siteConfig.fullName} — ${siteConfig.role}`,
+		description: siteConfig.description,
+		images: [siteConfig.profileImage],
+	},
+};
+
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: '(prefers-color-scheme: light)', color: '#fafafa' },
+		{ media: '(prefers-color-scheme: dark)', color: '#09090b' },
+	],
+};
+
+const themeInitScript = `
+(function() {
+	try {
+		var saved = localStorage.getItem('theme');
+		var theme = saved === 'light' || saved === 'dark'
+			? saved
+			: (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		if (theme === 'dark') {
+			document.documentElement.classList.add('dark');
+		} else {
+			document.documentElement.classList.remove('dark');
+		}
+	} catch (e) {
+		document.documentElement.classList.add('dark');
+	}
+})();
+`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+	return (
+		<html
+			lang="en"
+			suppressHydrationWarning
+			className={`${geistSans.variable} ${geistMono.variable}`}
+		>
+			<head>
+				<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+			</head>
+			<body className="min-h-screen bg-background text-foreground antialiased ambient-grid">
+				<ThemeProvider>
+					<LocaleProvider>
+						<div className="relative flex min-h-screen flex-col">
+							<Header />
+							<main className="flex-1 pt-24 pb-20 sm:pt-28 sm:pb-24">{children}</main>
+							<Footer />
+						</div>
+					</LocaleProvider>
+				</ThemeProvider>
+				<Analytics />
+				<SpeedInsights />
+			</body>
+		</html>
+	);
+}

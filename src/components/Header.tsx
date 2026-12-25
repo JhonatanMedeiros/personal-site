@@ -1,139 +1,248 @@
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { FiSun, FiMoon } from 'react-icons/fi';
-import { motion, AnimatePresence } from 'framer-motion';
-import useDataContext from '../Hooks/UseData';
-import { MenuItem } from '../Context/ContextProvider';
+'use client';
 
-const Header = () => {
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { siteConfig, type Locale } from '@/data/site';
+import { useTheme } from '@/components/ThemeProvider';
+import { useLocale } from '@/components/LocaleProvider';
+
+function LanguageSwitch({
+	locale,
+	onChange,
+	ariaLabel,
+}: {
+	locale: Locale;
+	onChange: (next: Locale) => void;
+	ariaLabel: string;
+}) {
+	return (
+		<div
+			role="group"
+			aria-label={ariaLabel}
+			className="flex h-9 items-center rounded-full border border-border bg-surface/80 p-0.5 font-mono text-[11px] backdrop-blur-sm"
+		>
+			{(['en', 'pt'] as const).map((code) => {
+				const active = locale === code;
+				return (
+					<button
+						key={code}
+						type="button"
+						onClick={() => onChange(code)}
+						aria-pressed={active}
+						className={`cursor-pointer rounded-full px-2.5 py-1 uppercase transition-colors ${
+							active
+								? 'bg-surface-muted font-semibold text-foreground'
+								: 'text-muted hover:text-foreground'
+						}`}
+					>
+						{code}
+					</button>
+				);
+			})}
+		</div>
+	);
+}
+
+export function Header() {
+	const pathname = usePathname();
+	const { toggleTheme } = useTheme();
+	const { locale, setLocale, t } = useLocale();
 	const [isOpen, setIsOpen] = useState(false);
 	const [isScrolled, setIsScrolled] = useState(false);
-	const { handleTheme, check, menuItem } = useDataContext();
 
 	useEffect(() => {
 		const handleScroll = () => {
-			if (window.scrollY > 10) {
-				setIsScrolled(true);
-			} else {
-				setIsScrolled(false);
-			}
+			setIsScrolled(window.scrollY > 12);
 		};
-
-		window.addEventListener('scroll', handleScroll);
-		return () => {
-			window.removeEventListener('scroll', handleScroll);
-		};
+		handleScroll();
+		window.addEventListener('scroll', handleScroll, { passive: true });
+		return () => window.removeEventListener('scroll', handleScroll);
 	}, []);
 
-	const toggleMenu = () => {
-		setIsOpen(!isOpen);
-	};
-
-	const themeSwitch = (
-		<button
-			onClick={() => handleTheme(check ? 'light' : 'dark')}
-			className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 focus:outline-none ${
-				isScrolled || isOpen ? 'bg-gray-200 dark:bg-gray-700' : 'bg-white/90 dark:bg-gray-800/90'
-			}`}
-			aria-label="Toggle theme"
-		>
-			{check ? (
-				<FiSun className="text-yellow-500 text-xl" />
-			) : (
-				<FiMoon className="text-gray-400 text-xl" />
-			)}
-		</button>
-	);
+	useEffect(() => {
+		if (!isOpen) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') setIsOpen(false);
+		};
+		document.body.style.overflow = 'hidden';
+		window.addEventListener('keydown', onKeyDown);
+		return () => {
+			document.body.style.overflow = '';
+			window.removeEventListener('keydown', onKeyDown);
+		};
+	}, [isOpen]);
 
 	return (
 		<>
 			<header
-				className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-					isScrolled ? 'bg-white/80 dark:bg-gray-900/80 shadow-md backdrop-blur-sm' : 'bg-transparent'
+				className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+					isScrolled
+						? 'border-b border-border bg-background/80 backdrop-blur-md'
+						: 'border-b border-transparent bg-transparent'
 				}`}
 			>
-				<div className="container mx-auto px-4 sm:px-6 lg:px-8">
-					<div className="flex items-center justify-between h-20">
-						<Link href="/" className="text-2xl font-bold text-gray-800 dark:text-white">
-                            Jhonatan M.
-						</Link>
+				<div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-6 sm:h-18">
+					<Link
+						href="/"
+						className="group flex items-center gap-2.5 text-sm font-medium tracking-tight text-foreground"
+					>
+						<span className="flex h-7 w-7 items-center justify-center rounded-md border border-border-strong bg-surface font-mono text-xs font-semibold tracking-tight text-foreground transition-colors group-hover:border-foreground/40">
+							{siteConfig.shortName}
+						</span>
+						<span className="hidden sm:inline">{siteConfig.name}</span>
+					</Link>
 
-						{/* Desktop Menu */}
-						<nav className="hidden md:flex items-center space-x-6">
-							{menuItem.map((item: MenuItem) => (
-								<Link
-									key={item.id}
-									href={item.link}
-									className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300"
-								>
-									{item.name}
-								</Link>
-							))}
-							{themeSwitch}
+					{/* Desktop navigation */}
+					<div className="hidden items-center gap-2 md:flex">
+						<nav
+							aria-label={t.nav.ariaLabel}
+							className="flex items-center gap-1 rounded-full border border-border bg-surface/80 p-1 backdrop-blur-sm"
+						>
+							{t.nav.items.map((item) => {
+								const isActive =
+									item.href === '/'
+										? pathname === '/'
+										: pathname?.startsWith(item.href);
+
+								return (
+									<Link
+										key={item.id}
+										href={item.href}
+										className={`relative rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+											isActive
+												? 'font-medium text-foreground'
+												: 'text-muted hover:text-foreground'
+										}`}
+									>
+										{isActive && (
+											<motion.span
+												layoutId="nav-active-pill"
+												transition={{
+													type: 'spring',
+													stiffness: 420,
+													damping: 34,
+												}}
+												className="absolute inset-0 -z-10 rounded-full border border-border bg-surface-muted"
+											/>
+										)}
+										{item.name}
+									</Link>
+								);
+							})}
 						</nav>
 
-						{/* Mobile Menu Button */}
-						<div className="md:hidden flex items-center space-x-4">
-							{themeSwitch}
-							<button onClick={toggleMenu} className="z-50" aria-label="Toggle mobile menu">
-								<div className="w-6 h-6 flex flex-col justify-around">
-									<motion.span
-										animate={{ rotate: isOpen ? 45 : 0, y: isOpen ? 8 : 0 }}
-										className="block w-full h-0.5 bg-gray-800 dark:bg-white"
-									></motion.span>
-									<motion.span
-										animate={{ opacity: isOpen ? 0 : 1 }}
-										className="block w-full h-0.5 bg-gray-800 dark:bg-white"
-									></motion.span>
-									<motion.span
-										animate={{ rotate: isOpen ? -45 : 0, y: isOpen ? -8 : 0 }}
-										className="block w-full h-0.5 bg-gray-800 dark:bg-white"
-									></motion.span>
-								</div>
-							</button>
-						</div>
+						<LanguageSwitch
+							locale={locale}
+							onChange={setLocale}
+							ariaLabel={t.nav.toggleLanguage}
+						/>
+
+						<button
+							type="button"
+							onClick={toggleTheme}
+							aria-label={t.nav.toggleTheme}
+							className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/80 text-muted transition-colors hover:border-border-strong hover:text-foreground"
+						>
+							<Sun className="hidden h-4 w-4 dark:block" />
+							<Moon className="block h-4 w-4 dark:hidden" />
+						</button>
+					</div>
+
+					{/* Mobile controls */}
+					<div className="flex items-center gap-2 md:hidden">
+						<LanguageSwitch
+							locale={locale}
+							onChange={setLocale}
+							ariaLabel={t.nav.toggleLanguage}
+						/>
+						<button
+							type="button"
+							onClick={toggleTheme}
+							aria-label={t.nav.toggleTheme}
+							className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:text-foreground"
+						>
+							<Sun className="hidden h-4 w-4 dark:block" />
+							<Moon className="block h-4 w-4 dark:hidden" />
+						</button>
+						<button
+							type="button"
+							onClick={() => setIsOpen((prev) => !prev)}
+							aria-label={isOpen ? t.nav.closeMenu : t.nav.openMenu}
+							aria-expanded={isOpen}
+							className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-border-strong"
+						>
+							{isOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+						</button>
 					</div>
 				</div>
 			</header>
 
-			{/* Mobile Menu */}
+			{/* Mobile drawer */}
 			<AnimatePresence>
 				{isOpen && (
 					<motion.div
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
+						transition={{ duration: 0.2 }}
 						className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
-						onClick={toggleMenu}
+						onClick={() => setIsOpen(false)}
 					>
 						<motion.nav
-							initial={{ x: '100%' }}
-							animate={{ x: 0 }}
-							exit={{ x: '100%' }}
-							transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-							className="fixed top-0 right-0 h-full w-64 bg-white dark:bg-gray-900 shadow-lg p-8"
-							onClick={(e) => e.stopPropagation()}
+							aria-label={t.nav.mobileAriaLabel}
+							initial={{ opacity: 0, y: -12 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -12 }}
+							transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+							onClick={(event) => event.stopPropagation()}
+							className="mx-4 mt-20 rounded-2xl border border-border bg-surface p-4 shadow-2xl"
 						>
-							<ul className="flex flex-col space-y-6 mt-16">
-								{menuItem.map((item: MenuItem) => (
-									<li key={item.id}>
-										<Link
-											href={item.link}
-											className="flex items-center space-x-3 text-lg text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-											onClick={toggleMenu}
-										>
-											<span className="text-xl">{item.icon}</span>
-											<span>{item.name}</span>
-										</Link>
-									</li>
-								))}
+							<ul className="flex flex-col gap-1">
+								{t.nav.items.map((item) => {
+									const isActive =
+										item.href === '/'
+											? pathname === '/'
+											: pathname?.startsWith(item.href);
+
+									return (
+										<li key={item.id}>
+											<Link
+												href={item.href}
+												onClick={() => setIsOpen(false)}
+												className={`flex items-center justify-between rounded-xl px-4 py-3 text-base transition-colors ${
+													isActive
+														? 'bg-surface-muted font-medium text-foreground'
+														: 'text-muted hover:bg-surface-muted/60 hover:text-foreground'
+												}`}
+											>
+												<span>{item.name}</span>
+												{isActive && (
+													<span className="h-1.5 w-1.5 rounded-full bg-accent" />
+												)}
+											</Link>
+										</li>
+									);
+								})}
 							</ul>
+
+							<div className="mt-4 border-t border-border pt-4">
+								<a
+									href={siteConfig.cv}
+									download
+									onClick={() => setIsOpen(false)}
+									className="flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+								>
+									<span>{t.nav.downloadCvPdf}</span>
+									<ArrowUpRight className="h-4 w-4" />
+								</a>
+							</div>
 						</motion.nav>
 					</motion.div>
 				)}
 			</AnimatePresence>
 		</>
 	);
-};
-
-export default Header;
+}
