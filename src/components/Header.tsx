@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Command, Menu, Moon, Sun, X } from 'lucide-react';
 import { siteConfig, type Locale } from '@/data/site';
 import { useTheme } from '@/components/ThemeProvider';
 import { useLocale } from '@/components/LocaleProvider';
+import { openCommandPalette } from '@/components/CommandPalette';
 
 function LanguageSwitch({
 	locale,
@@ -78,7 +79,7 @@ export function Header() {
 	return (
 		<>
 			<header
-				className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+				className={`no-print fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
 					isScrolled
 						? 'border-b border-border bg-background/80 backdrop-blur-md'
 						: 'border-b border-transparent bg-transparent'
@@ -92,14 +93,14 @@ export function Header() {
 						<span className="flex h-7 w-7 items-center justify-center rounded-md border border-border-strong bg-surface font-mono text-xs font-semibold tracking-tight text-foreground transition-colors group-hover:border-foreground/40">
 							{siteConfig.shortName}
 						</span>
-						<span className="hidden sm:inline">{siteConfig.name}</span>
+						<span className="hidden lg:inline">{siteConfig.name}</span>
 					</Link>
 
 					{/* Desktop navigation */}
 					<div className="hidden items-center gap-2 md:flex">
 						<nav
 							aria-label={t.nav.ariaLabel}
-							className="flex items-center gap-1 rounded-full border border-border bg-surface/80 p-1 backdrop-blur-sm"
+							className="flex items-center gap-0.5 rounded-full border border-border bg-surface/80 p-1 backdrop-blur-sm"
 						>
 							{t.nav.items.map((item) => {
 								const isActive =
@@ -111,7 +112,7 @@ export function Header() {
 									<Link
 										key={item.id}
 										href={item.href}
-										className={`relative rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+										className={`relative rounded-full px-3 py-1.5 text-sm transition-colors ${
 											isActive
 												? 'font-medium text-foreground'
 												: 'text-muted hover:text-foreground'
@@ -134,6 +135,17 @@ export function Header() {
 							})}
 						</nav>
 
+						<button
+							type="button"
+							onClick={openCommandPalette}
+							aria-label={t.nav.openCommandPalette}
+							title={t.nav.openCommandPalette}
+							className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface/80 px-2.5 font-mono text-[11px] text-muted transition-colors hover:border-border-strong hover:text-foreground"
+						>
+							<Command className="h-3.5 w-3.5" />
+							<span>K</span>
+						</button>
+
 						<LanguageSwitch
 							locale={locale}
 							onChange={setLocale}
@@ -153,6 +165,14 @@ export function Header() {
 
 					{/* Mobile controls */}
 					<div className="flex items-center gap-2 md:hidden">
+						<button
+							type="button"
+							onClick={openCommandPalette}
+							aria-label={t.nav.openCommandPalette}
+							className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:text-foreground"
+						>
+							<Command className="h-4 w-4" />
+						</button>
 						<LanguageSwitch
 							locale={locale}
 							onChange={setLocale}
@@ -188,7 +208,7 @@ export function Header() {
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}
 						transition={{ duration: 0.2 }}
-						className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+						className="no-print fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
 						onClick={() => setIsOpen(false)}
 					>
 						<motion.nav
@@ -230,7 +250,7 @@ export function Header() {
 
 							<div className="mt-4 border-t border-border pt-4">
 								<a
-									href={siteConfig.cv}
+									href={siteConfig.cvByLocale[locale]}
 									download
 									onClick={() => setIsOpen(false)}
 									className="flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-foreground"

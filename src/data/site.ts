@@ -3,7 +3,7 @@ export type Locale = 'en' | 'pt';
 export const DEFAULT_LOCALE: Locale = 'en';
 
 export interface NavItem {
-	id: 'home' | 'about' | 'resume';
+	id: 'home' | 'about' | 'projects' | 'writing' | 'resume';
 	name: string;
 	href: string;
 }
@@ -35,6 +35,8 @@ export interface Dictionary {
 	meta: {
 		homeTitle: string;
 		aboutTitle: string;
+		projectsTitle: string;
+		writingTitle: string;
 		resumeTitle: string;
 		notFoundTitle: string;
 	};
@@ -44,10 +46,31 @@ export interface Dictionary {
 		footerAriaLabel: string;
 		toggleTheme: string;
 		toggleLanguage: string;
+		openCommandPalette: string;
 		openMenu: string;
 		closeMenu: string;
 		downloadCvPdf: string;
 		items: NavItem[];
+	};
+	command: {
+		placeholder: string;
+		empty: string;
+		navigationGroup: string;
+		actionsGroup: string;
+		linksGroup: string;
+		copyEmail: string;
+		copiedEmail: string;
+		downloadCv: string;
+		toggleTheme: string;
+		switchLanguage: string;
+		hintNavigate: string;
+		hintSelect: string;
+		hintClose: string;
+	};
+	copyEmail: {
+		label: string;
+		copied: string;
+		ariaLabel: string;
 	};
 	footer: {
 		location: string;
@@ -60,14 +83,18 @@ export interface Dictionary {
 		headline: string;
 		viewResume: string;
 		downloadCv: string;
-		contact: string;
-		contactAriaLabel: string;
 		statsAriaLabel: string;
 		stats: ReadonlyArray<{ value: string; label: string }>;
 		focusEyebrow: string;
 		focusHeading: string;
 		aboutLink: string;
 		specialties: SpecialtyItem[];
+		projectsEyebrow: string;
+		projectsHeading: string;
+		allProjectsLink: string;
+		writingEyebrow: string;
+		writingHeading: string;
+		allWritingLink: string;
 	};
 	about: {
 		eyebrow: string;
@@ -86,11 +113,30 @@ export interface Dictionary {
 		stackHeading: string;
 		skillGroups: SkillGroup[];
 	};
+	projects: {
+		eyebrow: string;
+		title: string;
+		subtitle: string;
+		caseStudiesHeading: string;
+		openSourceHeading: string;
+		viewCode: string;
+		liveDemo: string;
+		githubCta: string;
+	};
+	writing: {
+		eyebrow: string;
+		title: string;
+		subtitle: string;
+		readArticle: string;
+		backToWriting: string;
+		publishedLabel: string;
+	};
 	resume: {
 		eyebrow: string;
 		title: string;
 		subtitle: string;
 		downloadPdf: string;
+		printButton: string;
 		experienceHeading: string;
 		currentBadge: string;
 		educationHeading: string;
@@ -122,7 +168,11 @@ export const siteConfig = {
 		'Portfolio of Jhonatan de Medeiros, Senior Software Engineer at Mercado Livre based in Florianópolis, specializing in microfrontends, React, TypeScript, Angular, Node.js, and design systems.',
 	email: 'jhonatan.medeiros02@gmail.com',
 	profileImage: '/profile.jpg',
-	cv: '/cv.pdf',
+	cv: '/cv-en.pdf',
+	cvByLocale: {
+		en: '/cv-en.pdf',
+		pt: '/cv.pdf',
+	} satisfies Record<Locale, string>,
 	social: {
 		github: 'https://github.com/JhonatanMedeiros',
 		linkedin: 'https://linkedin.com/in/jhonatan-hardt-de-medeiros',
@@ -134,6 +184,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
 		meta: {
 			homeTitle: `${siteConfig.fullName} — ${siteConfig.role}`,
 			aboutTitle: `About | ${siteConfig.fullName}`,
+			projectsTitle: `Projects | ${siteConfig.fullName}`,
+			writingTitle: `Writing | ${siteConfig.fullName}`,
 			resumeTitle: `Resume | ${siteConfig.fullName}`,
 			notFoundTitle: `404 | ${siteConfig.fullName}`,
 		},
@@ -143,18 +195,41 @@ export const dictionaries: Record<Locale, Dictionary> = {
 			footerAriaLabel: 'Footer navigation',
 			toggleTheme: 'Toggle light and dark theme',
 			toggleLanguage: 'Switch language',
+			openCommandPalette: 'Open command menu (⌘K)',
 			openMenu: 'Open menu',
 			closeMenu: 'Close menu',
 			downloadCvPdf: 'Download CV (PDF)',
 			items: [
 				{ id: 'home', name: 'Home', href: '/' },
 				{ id: 'about', name: 'About', href: '/about' },
+				{ id: 'projects', name: 'Projects', href: '/projects' },
+				{ id: 'writing', name: 'Writing', href: '/writing' },
 				{ id: 'resume', name: 'Resume', href: '/resume' },
 			],
 		},
+		command: {
+			placeholder: 'Type a command or search...',
+			empty: 'No matching commands found.',
+			navigationGroup: 'Navigation',
+			actionsGroup: 'Quick Actions',
+			linksGroup: 'Links',
+			copyEmail: 'Copy email address',
+			copiedEmail: 'Email copied to clipboard',
+			downloadCv: 'Download CV (EN PDF)',
+			toggleTheme: 'Toggle light / dark theme',
+			switchLanguage: 'Switch language to Português',
+			hintNavigate: 'Navigate',
+			hintSelect: 'Select',
+			hintClose: 'Close',
+		},
+		copyEmail: {
+			label: 'Copy email',
+			copied: 'Copied!',
+			ariaLabel: 'Copy email address to clipboard',
+		},
 		footer: {
 			location: 'Florianópolis, SC · Brazil',
-			emailLabel: 'Send email',
+			emailLabel: 'Copy email address',
 			downloadCvLabel: 'Download resume as PDF',
 		},
 		home: {
@@ -164,8 +239,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
 				'Senior Software Engineer at Mercado Livre, building microfrontends, design systems, and AI developer tooling for the Lego warehouse orchestration platform at Mercado Envios.',
 			viewResume: 'View resume',
 			downloadCv: 'Download CV',
-			contact: 'Contact',
-			contactAriaLabel: 'Send email',
 			statsAriaLabel: 'Career highlights',
 			stats: [
 				{ value: '9+ years', label: 'Web & Front-end Engineering' },
@@ -205,6 +278,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
 					tags: ['Jest', 'Docker', 'CI/CD', 'AWS'],
 				},
 			],
+			projectsEyebrow: 'Selected projects',
+			projectsHeading: 'Open source & side builds',
+			allProjectsLink: 'All projects',
+			writingEyebrow: 'Writing',
+			writingHeading: 'Engineering notes',
+			allWritingLink: 'All notes',
 		},
 		about: {
 			eyebrow: '01 / About',
@@ -225,7 +304,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
 				'Today, I work as a Senior Software Engineer at Mercado Livre in Florianópolis on the Lego platform — a warehouse workflow orchestration system bridging physical operations and digital workflows across Mercado Envios/Fulfillment distribution centers. My work spans microfrontends with React 19 and Module Federation, design system evolution, and AI-powered automation tooling for developers.',
 			],
 			exploreResume: 'Explore full resume',
-			getInTouch: 'Get in touch',
+			getInTouch: 'Copy email',
 			stackEyebrow: 'Stack & Technologies',
 			stackHeading: 'Tools I work with every day',
 			skillGroups: [
@@ -273,12 +352,33 @@ export const dictionaries: Record<Locale, Dictionary> = {
 				},
 			],
 		},
+		projects: {
+			eyebrow: '02 / Projects',
+			title: 'Selected Work & Open Source',
+			subtitle:
+				'High-level architecture highlights from production platforms alongside personal open-source projects.',
+			caseStudiesHeading: 'Production Platforms',
+			openSourceHeading: 'Open Source & Experiments',
+			viewCode: 'Source',
+			liveDemo: 'Live',
+			githubCta: 'Explore all repositories on GitHub',
+		},
+		writing: {
+			eyebrow: '03 / Writing',
+			title: 'Engineering Notes',
+			subtitle:
+				'Concise write-ups on microfrontends, design systems, and practical AI tooling in day-to-day software engineering.',
+			readArticle: 'Read note',
+			backToWriting: 'Back to all notes',
+			publishedLabel: 'Published',
+		},
 		resume: {
-			eyebrow: '02 / Resume',
+			eyebrow: '04 / Resume',
 			title: 'Experience & Education',
 			subtitle:
 				'Career timeline across web engineering, front-end architecture, and technical leadership.',
 			downloadPdf: 'Download PDF',
+			printButton: 'Print',
 			experienceHeading: 'Work Experience',
 			currentBadge: 'Current',
 			educationHeading: 'Education',
@@ -381,6 +481,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
 		meta: {
 			homeTitle: `${siteConfig.fullName} — ${siteConfig.role}`,
 			aboutTitle: `Sobre | ${siteConfig.fullName}`,
+			projectsTitle: `Projetos | ${siteConfig.fullName}`,
+			writingTitle: `Artigos | ${siteConfig.fullName}`,
 			resumeTitle: `Currículo | ${siteConfig.fullName}`,
 			notFoundTitle: `404 | ${siteConfig.fullName}`,
 		},
@@ -390,18 +492,41 @@ export const dictionaries: Record<Locale, Dictionary> = {
 			footerAriaLabel: 'Links do rodapé',
 			toggleTheme: 'Alternar tema claro e escuro',
 			toggleLanguage: 'Alternar idioma',
+			openCommandPalette: 'Abrir menu de comandos (⌘K)',
 			openMenu: 'Abrir menu',
 			closeMenu: 'Fechar menu',
 			downloadCvPdf: 'Baixar CV (PDF)',
 			items: [
 				{ id: 'home', name: 'Início', href: '/' },
 				{ id: 'about', name: 'Sobre', href: '/about' },
+				{ id: 'projects', name: 'Projetos', href: '/projects' },
+				{ id: 'writing', name: 'Artigos', href: '/writing' },
 				{ id: 'resume', name: 'Currículo', href: '/resume' },
 			],
 		},
+		command: {
+			placeholder: 'Digite um comando ou pesquise...',
+			empty: 'Nenhum comando encontrado.',
+			navigationGroup: 'Navegação',
+			actionsGroup: 'Ações rápidas',
+			linksGroup: 'Links',
+			copyEmail: 'Copiar endereço de e-mail',
+			copiedEmail: 'E-mail copiado!',
+			downloadCv: 'Baixar CV (PDF PT)',
+			toggleTheme: 'Alternar tema claro / escuro',
+			switchLanguage: 'Mudar idioma para English',
+			hintNavigate: 'Navegar',
+			hintSelect: 'Selecionar',
+			hintClose: 'Fechar',
+		},
+		copyEmail: {
+			label: 'Copiar e-mail',
+			copied: 'Copiado!',
+			ariaLabel: 'Copiar endereço de e-mail',
+		},
 		footer: {
 			location: 'Florianópolis, SC · Brasil',
-			emailLabel: 'Enviar e-mail',
+			emailLabel: 'Copiar endereço de e-mail',
 			downloadCvLabel: 'Baixar currículo em PDF',
 		},
 		home: {
@@ -411,8 +536,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
 				'Senior Software Engineer no Mercado Livre, construindo microfrontends, design systems e ferramentas de IA para a plataforma Lego do Mercado Envios.',
 			viewResume: 'Ver currículo',
 			downloadCv: 'Baixar CV',
-			contact: 'Contato',
-			contactAriaLabel: 'Enviar e-mail',
 			statsAriaLabel: 'Destaques profissionais',
 			stats: [
 				{ value: '9+ anos', label: 'Engenharia Web & Front-end' },
@@ -452,6 +575,12 @@ export const dictionaries: Record<Locale, Dictionary> = {
 					tags: ['Jest', 'Docker', 'CI/CD', 'AWS'],
 				},
 			],
+			projectsEyebrow: 'Projetos em destaque',
+			projectsHeading: 'Open source & experimentos',
+			allProjectsLink: 'Todos os projetos',
+			writingEyebrow: 'Artigos',
+			writingHeading: 'Notas de engenharia',
+			allWritingLink: 'Todos os artigos',
 		},
 		about: {
 			eyebrow: '01 / Sobre',
@@ -472,7 +601,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
 				'Hoje atuo como Senior Software Engineer no Mercado Livre, em Florianópolis, na plataforma Lego — um sistema de orquestração de fluxos de warehouse usado diariamente nos centros de distribuição do Mercado Envios/Fulfillment. Trabalho no desenvolvimento de microfrontends com React 19 e Module Federation, evolução do design system e criação de ferramentas de IA e automação para o ecossistema de engenharia.',
 			],
 			exploreResume: 'Explorar currículo completo',
-			getInTouch: 'Entrar em contato',
+			getInTouch: 'Copiar e-mail',
 			stackEyebrow: 'Stack & Tecnologias',
 			stackHeading: 'Ferramentas com que trabalho no dia a dia',
 			skillGroups: [
@@ -520,12 +649,33 @@ export const dictionaries: Record<Locale, Dictionary> = {
 				},
 			],
 		},
+		projects: {
+			eyebrow: '02 / Projetos',
+			title: 'Projetos & Open Source',
+			subtitle:
+				'Destaques de arquitetura em plataformas de produção ao lado de projetos open source e experimentos pessoais.',
+			caseStudiesHeading: 'Plataformas em Produção',
+			openSourceHeading: 'Open Source & Experimentos',
+			viewCode: 'Código',
+			liveDemo: 'Demo',
+			githubCta: 'Ver todos os repositórios no GitHub',
+		},
+		writing: {
+			eyebrow: '03 / Artigos',
+			title: 'Notas de Engenharia',
+			subtitle:
+				'Textos objetivos sobre microfrontends, design systems e ferramentas práticas de IA no dia a dia de engenharia.',
+			readArticle: 'Ler nota',
+			backToWriting: 'Voltar para artigos',
+			publishedLabel: 'Publicado em',
+		},
 		resume: {
-			eyebrow: '02 / Currículo',
+			eyebrow: '04 / Currículo',
 			title: 'Experiência & Formação',
 			subtitle:
 				'Trajetória profissional em desenvolvimento web, arquitetura front-end e liderança técnica.',
 			downloadPdf: 'Baixar PDF',
+			printButton: 'Imprimir',
 			experienceHeading: 'Experiência Profissional',
 			currentBadge: 'Atual',
 			educationHeading: 'Formação Acadêmica',

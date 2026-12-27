@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, Globe, MapPin } from 'lucide-react';
+import { CopyEmailButton } from '@/components/CopyEmailButton';
 import { Reveal } from '@/components/Motion';
 import { useLocale } from '@/components/LocaleProvider';
 import { siteConfig } from '@/data/site';
@@ -109,12 +110,7 @@ export function AboutView() {
 								<span>{t.about.exploreResume}</span>
 								<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
 							</Link>
-							<a
-								href={`mailto:${siteConfig.email}`}
-								className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
-							>
-								<span>{t.about.getInTouch}</span>
-							</a>
+							<CopyEmailButton variant="button" labelOverride={t.about.getInTouch} />
 						</div>
 					</Reveal>
 				</div>

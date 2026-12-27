@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
-import { DEFAULT_LOCALE, dictionaries, type Dictionary, type Locale } from '@/data/site';
+import { DEFAULT_LOCALE, dictionaries, siteConfig, type Dictionary, type Locale } from '@/data/site';
+import { getArticleBySlug } from '@/data/articles';
 
 interface LocaleContextValue {
 	locale: Locale;
@@ -69,6 +70,16 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 			document.title = t.meta.homeTitle;
 		} else if (pathname === '/about') {
 			document.title = t.meta.aboutTitle;
+		} else if (pathname === '/projects') {
+			document.title = t.meta.projectsTitle;
+		} else if (pathname === '/writing') {
+			document.title = t.meta.writingTitle;
+		} else if (pathname?.startsWith('/writing/')) {
+			const slug = pathname.replace('/writing/', '');
+			const article = getArticleBySlug(slug);
+			if (article) {
+				document.title = `${article.content[locale].title} | ${siteConfig.fullName}`;
+			}
 		} else if (pathname === '/resume') {
 			document.title = t.meta.resumeTitle;
 		}

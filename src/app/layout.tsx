@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { LocaleProvider } from '@/components/LocaleProvider';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { CommandPalette } from '@/components/CommandPalette';
 import { siteConfig } from '@/data/site';
 import './globals.css';
 
@@ -39,6 +40,7 @@ export const metadata: Metadata = {
 		'TypeScript',
 		'Node.js',
 		'Design Systems',
+		'AI Tooling',
 		'Portfolio',
 	],
 	authors: [{ name: siteConfig.fullName, url: siteConfig.url }],
@@ -60,18 +62,11 @@ export const metadata: Metadata = {
 		title: `${siteConfig.fullName} — ${siteConfig.role}`,
 		description: siteConfig.description,
 		siteName: siteConfig.name,
-		images: [
-			{
-				url: siteConfig.profileImage,
-				alt: siteConfig.name,
-			},
-		],
 	},
 	twitter: {
 		card: 'summary_large_image',
 		title: `${siteConfig.fullName} — ${siteConfig.role}`,
 		description: siteConfig.description,
-		images: [siteConfig.profileImage],
 	},
 };
 
@@ -79,6 +74,41 @@ export const viewport: Viewport = {
 	themeColor: [
 		{ media: '(prefers-color-scheme: light)', color: '#fafafa' },
 		{ media: '(prefers-color-scheme: dark)', color: '#09090b' },
+	],
+};
+
+const personJsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: siteConfig.fullName,
+	alternateName: siteConfig.name,
+	url: siteConfig.url,
+	image: `${siteConfig.url}${siteConfig.profileImage}`,
+	email: `mailto:${siteConfig.email}`,
+	jobTitle: siteConfig.role,
+	worksFor: {
+		'@type': 'Organization',
+		name: siteConfig.company,
+	},
+	address: {
+		'@type': 'PostalAddress',
+		addressLocality: 'Florianópolis',
+		addressRegion: 'SC',
+		addressCountry: 'BR',
+	},
+	sameAs: [siteConfig.social.github, siteConfig.social.linkedin],
+	knowsAbout: [
+		'Microfrontends',
+		'React',
+		'TypeScript',
+		'Angular',
+		'Node.js',
+		'Module Federation',
+		'Design Systems',
+		'Nx',
+		'AI Agents',
+		'OpenLayers',
+		'Leaflet',
 	],
 };
 
@@ -109,6 +139,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 		>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+				<script
+					type="application/ld+json"
+					dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+				/>
 			</head>
 			<body className="min-h-screen bg-background text-foreground antialiased ambient-grid">
 				<ThemeProvider>
@@ -118,6 +152,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 							<main className="flex-1 pt-24 pb-20 sm:pt-28 sm:pb-24">{children}</main>
 							<Footer />
 						</div>
+						<CommandPalette />
 					</LocaleProvider>
 				</ThemeProvider>
 				<Analytics />

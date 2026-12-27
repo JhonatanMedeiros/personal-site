@@ -2,14 +2,19 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Download, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Download, MapPin } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '@/components/Icons';
+import { CopyEmailButton } from '@/components/CopyEmailButton';
 import { Reveal } from '@/components/Motion';
 import { useLocale } from '@/components/LocaleProvider';
+import { articles } from '@/data/articles';
+import { openSourceProjects } from '@/data/projects';
 import { siteConfig } from '@/data/site';
 
 export function HomeView() {
-	const { t } = useLocale();
+	const { locale, t } = useLocale();
+	const featuredProjects = openSourceProjects.filter((project) => project.featured).slice(0, 3);
+	const latestArticles = articles.slice(0, 2);
 
 	return (
 		<div className="mx-auto max-w-4xl px-6">
@@ -55,7 +60,7 @@ export function HomeView() {
 								</Link>
 
 								<a
-									href={siteConfig.cv}
+									href={siteConfig.cvByLocale[locale]}
 									download
 									className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
 								>
@@ -66,7 +71,7 @@ export function HomeView() {
 						</Reveal>
 
 						<Reveal delay={0.24}>
-							<div className="mt-8 flex items-center gap-4 text-sm text-muted">
+							<div className="mt-8 flex flex-wrap items-center gap-4 text-sm text-muted">
 								<a
 									href={siteConfig.social.github}
 									target="_blank"
@@ -89,14 +94,7 @@ export function HomeView() {
 									<ArrowUpRight className="h-3.5 w-3.5 text-subtle" />
 								</a>
 								<span className="h-3.5 w-px bg-border" aria-hidden="true" />
-								<a
-									href={`mailto:${siteConfig.email}`}
-									aria-label={t.home.contactAriaLabel}
-									className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-								>
-									<Mail className="h-4 w-4" />
-									<span className="hidden sm:inline">{t.home.contact}</span>
-								</a>
+								<CopyEmailButton variant="inline" />
 							</div>
 						</Reveal>
 					</div>
@@ -193,6 +191,106 @@ export function HomeView() {
 						</Reveal>
 					))}
 				</div>
+			</section>
+
+			{/* Featured Open Source preview */}
+			<section className="mt-16 border-t border-border pt-16 sm:mt-20">
+				<Reveal>
+					<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+						<div>
+							<p className="font-mono text-xs uppercase tracking-widest text-subtle">
+								{t.home.projectsEyebrow}
+							</p>
+							<h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+								{t.home.projectsHeading}
+							</h2>
+						</div>
+						<Link
+							href="/projects"
+							className="group inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-foreground"
+						>
+							<span>{t.home.allProjectsLink}</span>
+							<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+						</Link>
+					</div>
+				</Reveal>
+
+				<div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+					{featuredProjects.map((project, index) => (
+						<Reveal key={project.slug} delay={0.06 * (index + 1)}>
+							<a
+								href={project.liveUrl ?? project.repoUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-border-strong"
+							>
+								<div>
+									<div className="flex items-center justify-between gap-2">
+										<h3 className="text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent">
+											{project.name}
+										</h3>
+										<ArrowUpRight className="h-4 w-4 shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+									</div>
+									<p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
+										{project.description[locale]}
+									</p>
+								</div>
+								<p className="mt-4 font-mono text-[11px] text-subtle">
+									{project.tags.slice(0, 3).join(' · ')}
+								</p>
+							</a>
+						</Reveal>
+					))}
+				</div>
+			</section>
+
+			{/* Latest Writing preview */}
+			<section className="mt-16 border-t border-border pt-16 sm:mt-20">
+				<Reveal>
+					<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+						<div>
+							<p className="font-mono text-xs uppercase tracking-widest text-subtle">
+								{t.home.writingEyebrow}
+							</p>
+							<h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+								{t.home.writingHeading}
+							</h2>
+						</div>
+						<Link
+							href="/writing"
+							className="group inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-foreground"
+						>
+							<span>{t.home.allWritingLink}</span>
+							<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+						</Link>
+					</div>
+				</Reveal>
+
+				<ul className="mt-6 divide-y divide-border rounded-2xl border border-border bg-surface">
+					{latestArticles.map((article) => {
+						const item = article.content[locale];
+						return (
+							<li key={article.slug}>
+								<Link
+									href={`/writing/${article.slug}`}
+									className="group flex flex-col justify-between gap-2 p-5 transition-colors hover:bg-surface-muted/40 sm:flex-row sm:items-center"
+								>
+									<div className="min-w-0">
+										<h3 className="text-base font-medium tracking-tight text-foreground transition-colors group-hover:text-accent">
+											{item.title}
+										</h3>
+										<p className="mt-1 line-clamp-1 text-sm text-muted">
+											{item.excerpt}
+										</p>
+									</div>
+									<span className="shrink-0 font-mono text-xs text-subtle">
+										{item.dateLabel} · {item.readTime}
+									</span>
+								</Link>
+							</li>
+						);
+					})}
+				</ul>
 			</section>
 		</div>
 	);

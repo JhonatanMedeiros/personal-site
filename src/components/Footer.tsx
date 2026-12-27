@@ -1,17 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { FileDown, Mail } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '@/components/Icons';
+import { CopyEmailButton } from '@/components/CopyEmailButton';
 import { useLocale } from '@/components/LocaleProvider';
 import { siteConfig } from '@/data/site';
 
 export function Footer() {
-	const { t } = useLocale();
+	const { locale, t } = useLocale();
 	const currentYear = new Date().getFullYear();
 
 	return (
-		<footer className="border-t border-border">
+		<footer className="no-print border-t border-border">
 			<div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
 				<div className="space-y-1">
 					<p className="text-sm font-medium text-foreground">{siteConfig.fullName}</p>
@@ -23,7 +24,7 @@ export function Footer() {
 				<div className="flex flex-wrap items-center gap-5">
 					<nav
 						aria-label={t.nav.footerAriaLabel}
-						className="flex items-center gap-4 text-sm text-muted"
+						className="flex flex-wrap items-center gap-4 text-sm text-muted"
 					>
 						{t.nav.items.map((item) => (
 							<Link
@@ -57,15 +58,9 @@ export function Footer() {
 						>
 							<LinkedInIcon className="h-4 w-4" />
 						</a>
+						<CopyEmailButton variant="icon" />
 						<a
-							href={`mailto:${siteConfig.email}`}
-							aria-label={t.footer.emailLabel}
-							className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-foreground"
-						>
-							<Mail className="h-4 w-4" />
-						</a>
-						<a
-							href={siteConfig.cv}
+							href={siteConfig.cvByLocale[locale]}
 							download
 							aria-label={t.footer.downloadCvLabel}
 							className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-muted transition-colors hover:border-border-strong hover:text-foreground"

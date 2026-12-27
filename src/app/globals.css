@@ -75,3 +75,46 @@
 	background-image:
 		radial-gradient(ellipse 80% 50% at 50% -15%, rgba(96, 165, 250, 0.11), transparent 70%);
 }
+
+/* Clean print stylesheet for /resume */
+@media print {
+	:root,
+	.dark {
+		--background: #ffffff !important;
+		--foreground: #09090b !important;
+		--surface: #ffffff !important;
+		--surface-muted: #f4f4f5 !important;
+		--muted: #3f3f46 !important;
+		--subtle: #52525b !important;
+		--border: rgba(9, 9, 11, 0.15) !important;
+		--border-strong: rgba(9, 9, 11, 0.25) !important;
+		--accent: #1d4ed8 !important;
+	}
+
+	@page {
+		margin: 14mm;
+		size: A4;
+	}
+
+	body,
+	.ambient-grid {
+		background: #ffffff !important;
+		background-image: none !important;
+		color: #09090b !important;
+	}
+
+	header,
+	footer,
+	.no-print {
+		display: none !important;
+	}
+
+	main {
+		padding-top: 0 !important;
+		padding-bottom: 0 !important;
+	}
+
+	article {
+		break-inside: avoid;
+	}
+}
