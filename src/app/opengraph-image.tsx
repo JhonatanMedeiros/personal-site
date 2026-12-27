@@ -22,10 +22,10 @@ export default async function OpenGraphImage() {
 					display: 'flex',
 					flexDirection: 'column',
 					justifyContent: 'space-between',
-					backgroundColor: '#09090b',
+					backgroundColor: '#07080a',
 					backgroundImage:
-						'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(96, 165, 250, 0.16), transparent 70%)',
-					color: '#fafafa',
+						'radial-gradient(ellipse 75% 55% at 32% -8%, rgba(255, 99, 99, 0.28), transparent 68%)',
+					color: '#f4f5f7',
 					padding: '64px 72px',
 					fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
 				}}
@@ -47,8 +47,9 @@ export default async function OpenGraphImage() {
 								width: '44px',
 								height: '44px',
 								borderRadius: '10px',
-								border: '1px solid rgba(250,250,250,0.18)',
-								backgroundColor: '#111114',
+								border: '1px solid rgba(255, 99, 99, 0.35)',
+								backgroundColor: 'rgba(255, 99, 99, 0.14)',
+								color: '#ff6363',
 								fontSize: '18px',
 								fontWeight: 700,
 								letterSpacing: '-0.02em',
@@ -56,7 +57,7 @@ export default async function OpenGraphImage() {
 						>
 							JM
 						</div>
-						<span style={{ fontSize: '20px', color: '#a1a1aa' }}>
+						<span style={{ fontSize: '20px', color: '#9c9ea8' }}>
 							jhonatanmedeiros.dev
 						</span>
 					</div>
@@ -67,8 +68,8 @@ export default async function OpenGraphImage() {
 							alignItems: 'center',
 							gap: '10px',
 							borderRadius: '9999px',
-							border: '1px solid rgba(250,250,250,0.12)',
-							backgroundColor: '#111114',
+							border: '1px solid rgba(255,255,255,0.12)',
+							backgroundColor: '#111216',
 							padding: '10px 20px',
 							fontSize: '18px',
 							color: '#d4d4d8',
@@ -79,7 +80,7 @@ export default async function OpenGraphImage() {
 								width: '10px',
 								height: '10px',
 								borderRadius: '9999px',
-								backgroundColor: '#10b981',
+								backgroundColor: '#ff6363',
 							}}
 						/>
 						<span>Florianópolis, BR</span>
@@ -105,7 +106,7 @@ export default async function OpenGraphImage() {
 						<div
 							style={{
 								fontSize: '22px',
-								color: '#60a5fa',
+								color: '#ff6363',
 								fontWeight: 600,
 								marginBottom: '16px',
 							}}
@@ -126,7 +127,7 @@ export default async function OpenGraphImage() {
 						<div
 							style={{
 								fontSize: '24px',
-								color: '#a1a1aa',
+								color: '#9c9ea8',
 								lineHeight: 1.45,
 							}}
 						>
@@ -139,8 +140,8 @@ export default async function OpenGraphImage() {
 							display: 'flex',
 							padding: '10px',
 							borderRadius: '26px',
-							border: '1px solid rgba(250,250,250,0.14)',
-							backgroundColor: '#111114',
+							border: '1px solid rgba(255,255,255,0.14)',
+							backgroundColor: '#111216',
 						}}
 					>
 						<img
@@ -162,14 +163,14 @@ export default async function OpenGraphImage() {
 						display: 'flex',
 						alignItems: 'center',
 						justifyContent: 'space-between',
-						borderTop: '1px solid rgba(250,250,250,0.1)',
+						borderTop: '1px solid rgba(255,255,255,0.1)',
 						paddingTop: '22px',
 						fontSize: '17px',
-						color: '#71717a',
+						color: '#6d707c',
 					}}
 				>
 					<span>9+ years · Web & Front-end Architecture</span>
-					<span>EN / PT</span>
+					<span>CMD+K · EN / PT</span>
 				</div>
 			</div>
 		),

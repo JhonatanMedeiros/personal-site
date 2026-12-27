@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { LocaleProvider } from '@/components/LocaleProvider';
+import { ToastProvider } from '@/components/ToastProvider';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CommandPalette } from '@/components/CommandPalette';
@@ -72,8 +73,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
 	themeColor: [
-		{ media: '(prefers-color-scheme: light)', color: '#fafafa' },
-		{ media: '(prefers-color-scheme: dark)', color: '#09090b' },
+		{ media: '(prefers-color-scheme: light)', color: '#f6f6f8' },
+		{ media: '(prefers-color-scheme: dark)', color: '#07080a' },
 	],
 };
 
@@ -147,12 +148,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 			<body className="min-h-screen bg-background text-foreground antialiased ambient-grid">
 				<ThemeProvider>
 					<LocaleProvider>
-						<div className="relative flex min-h-screen flex-col">
-							<Header />
-							<main className="flex-1 pt-24 pb-20 sm:pt-28 sm:pb-24">{children}</main>
-							<Footer />
-						</div>
-						<CommandPalette />
+						<ToastProvider>
+							<div className="relative flex min-h-screen flex-col">
+								<Header />
+								<main className="flex-1 pt-24 pb-20 sm:pt-28 sm:pb-24">{children}</main>
+								<Footer />
+							</div>
+							<CommandPalette />
+						</ToastProvider>
 					</LocaleProvider>
 				</ThemeProvider>
 				<Analytics />

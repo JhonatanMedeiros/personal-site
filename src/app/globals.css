@@ -3,41 +3,51 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-	--background: #fafafa;
-	--foreground: #09090b;
-	--surface: #ffffff;
-	--surface-muted: #f4f4f5;
-	--muted: #52525b;
-	--subtle: #71717a;
-	--border: rgba(9, 9, 11, 0.09);
-	--border-strong: rgba(9, 9, 11, 0.16);
-	--accent: #2563eb;
-	--accent-soft: rgba(37, 99, 235, 0.08);
+	--background: #f6f6f8;
+	--foreground: #0c0d10;
+	--surface: rgba(255, 255, 255, 0.86);
+	--surface-solid: #ffffff;
+	--surface-muted: #ededf0;
+	--muted: #52535c;
+	--subtle: #787982;
+	--border: rgba(12, 13, 16, 0.09);
+	--border-strong: rgba(12, 13, 16, 0.16);
+	--accent: #e5484d;
+	--accent-bright: #ff6363;
+	--accent-soft: rgba(229, 72, 77, 0.1);
+	--specular: rgba(255, 255, 255, 0.9);
+	--spotlight: rgba(229, 72, 77, 0.1);
 }
 
 .dark {
-	--background: #09090b;
-	--foreground: #fafafa;
-	--surface: #111114;
-	--surface-muted: #18181b;
-	--muted: #a1a1aa;
-	--subtle: #71717a;
-	--border: rgba(250, 250, 250, 0.09);
-	--border-strong: rgba(250, 250, 250, 0.18);
-	--accent: #60a5fa;
-	--accent-soft: rgba(96, 165, 250, 0.1);
+	--background: #07080a;
+	--foreground: #f4f5f7;
+	--surface: rgba(20, 21, 26, 0.72);
+	--surface-solid: #111216;
+	--surface-muted: #1b1c22;
+	--muted: #9c9ea8;
+	--subtle: #6d707c;
+	--border: rgba(255, 255, 255, 0.08);
+	--border-strong: rgba(255, 255, 255, 0.16);
+	--accent: #ff6363;
+	--accent-bright: #ff7a7a;
+	--accent-soft: rgba(255, 99, 99, 0.14);
+	--specular: rgba(255, 255, 255, 0.09);
+	--spotlight: rgba(255, 99, 99, 0.14);
 }
 
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-surface: var(--surface);
+	--color-surface-solid: var(--surface-solid);
 	--color-surface-muted: var(--surface-muted);
 	--color-muted: var(--muted);
 	--color-subtle: var(--subtle);
 	--color-border: var(--border);
 	--color-border-strong: var(--border-strong);
 	--color-accent: var(--accent);
+	--color-accent-bright: var(--accent-bright);
 	--color-accent-soft: var(--accent-soft);
 	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
 	--font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
@@ -57,6 +67,7 @@
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 		text-rendering: optimizeLegibility;
+		overflow-x: hidden;
 	}
 
 	::selection {
@@ -65,15 +76,74 @@
 	}
 }
 
-/* Subtle editorial ambient top glow */
+/* Raycast-inspired elevated glass surface with top specular sheen */
+.ray-glass {
+	background-color: var(--surface);
+	backdrop-filter: blur(18px) saturate(140%);
+	-webkit-backdrop-filter: blur(18px) saturate(140%);
+	box-shadow:
+		inset 0 1px 0 0 var(--specular),
+		0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.dark .ray-glass {
+	box-shadow:
+		inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+		0 12px 40px -16px rgba(0, 0, 0, 0.75);
+}
+
+/* Subtle dot-grid atmospheric background */
 .ambient-grid {
 	background-image:
-		radial-gradient(ellipse 80% 50% at 50% -15%, rgba(37, 99, 235, 0.08), transparent 70%);
+		radial-gradient(ellipse 75% 45% at 50% -10%, rgba(229, 72, 77, 0.09), transparent 70%);
 }
 
 .dark .ambient-grid {
 	background-image:
-		radial-gradient(ellipse 80% 50% at 50% -15%, rgba(96, 165, 250, 0.11), transparent 70%);
+		radial-gradient(ellipse 75% 45% at 50% -10%, rgba(255, 99, 99, 0.14), transparent 68%);
+}
+
+/* Keycap styling */
+.ray-kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.35rem;
+	height: 1.35rem;
+	padding: 0 0.35rem;
+	border-radius: 0.375rem;
+	border: 1px solid var(--border-strong);
+	background-color: var(--surface-muted);
+	box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+	font-family: var(--font-mono);
+	font-size: 10px;
+	font-weight: 500;
+	line-height: 1;
+	color: var(--muted);
+}
+
+/* Subtle Raycast-style thin scrollbar inside launcher & command palette */
+.ray-scroll {
+	scrollbar-width: thin;
+	scrollbar-color: var(--border-strong) transparent;
+}
+
+.ray-scroll::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+.ray-scroll::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.ray-scroll::-webkit-scrollbar-thumb {
+	background-color: var(--border-strong);
+	border-radius: 9999px;
+}
+
+.ray-scroll::-webkit-scrollbar-thumb:hover {
+	background-color: var(--subtle);
 }
 
 /* Clean print stylesheet for /resume */
@@ -83,12 +153,13 @@
 		--background: #ffffff !important;
 		--foreground: #09090b !important;
 		--surface: #ffffff !important;
+		--surface-solid: #ffffff !important;
 		--surface-muted: #f4f4f5 !important;
 		--muted: #3f3f46 !important;
 		--subtle: #52525b !important;
 		--border: rgba(9, 9, 11, 0.15) !important;
 		--border-strong: rgba(9, 9, 11, 0.25) !important;
-		--accent: #1d4ed8 !important;
+		--accent: #e5484d !important;
 	}
 
 	@page {

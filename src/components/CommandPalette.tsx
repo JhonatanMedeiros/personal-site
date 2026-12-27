@@ -7,7 +7,6 @@ import {
 	ArrowUpRight,
 	BookOpen,
 	Briefcase,
-	Check,
 	Copy,
 	Download,
 	FileText,
@@ -22,6 +21,7 @@ import {
 import { GitHubIcon, LinkedInIcon } from '@/components/Icons';
 import { useLocale } from '@/components/LocaleProvider';
 import { useTheme } from '@/components/ThemeProvider';
+import { useToast } from '@/components/ToastProvider';
 import { siteConfig } from '@/data/site';
 
 interface CommandItem {
@@ -29,7 +29,9 @@ interface CommandItem {
 	group: 'navigation' | 'actions' | 'links';
 	label: string;
 	hint?: string;
+	shortcut?: string[];
 	keywords?: string;
+	accentClass: string;
 	icon: React.ReactNode;
 	onSelect: () => void;
 }
@@ -41,11 +43,11 @@ export function openCommandPalette() {
 export function CommandPalette() {
 	const router = useRouter();
 	const { locale, toggleLocale, t } = useLocale();
-	const { toggleTheme } = useTheme();
+	const { theme, toggleTheme } = useTheme();
+	const { showToast } = useToast();
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	const [activeIndex, setActiveIndex] = useState(0);
-	const [copiedEmail, setCopiedEmail] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const close = useCallback(() => {
@@ -91,12 +93,27 @@ export function CommandPalette() {
 	}, [open]);
 
 	const items = useMemo<CommandItem[]>(() => {
-		const navIcons = {
-			home: <Home className="h-4 w-4" />,
-			about: <User className="h-4 w-4" />,
-			projects: <FolderGit2 className="h-4 w-4" />,
-			writing: <BookOpen className="h-4 w-4" />,
-			resume: <FileText className="h-4 w-4" />,
+		const navMeta = {
+			home: {
+				icon: <Home className="h-3.5 w-3.5" />,
+				accent: 'bg-[#FF6363]/15 text-[#FF6363] border-[#FF6363]/25',
+			},
+			about: {
+				icon: <User className="h-3.5 w-3.5" />,
+				accent: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
+			},
+			projects: {
+				icon: <FolderGit2 className="h-3.5 w-3.5" />,
+				accent: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25',
+			},
+			writing: {
+				icon: <BookOpen className="h-3.5 w-3.5" />,
+				accent: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
+			},
+			resume: {
+				icon: <FileText className="h-3.5 w-3.5" />,
+				accent: 'bg-violet-500/15 text-violet-400 border-violet-500/25',
+			},
 		};
 
 		const navCommands: CommandItem[] = t.nav.items.map((item) => ({
@@ -105,7 +122,8 @@ export function CommandPalette() {
 			label: item.name,
 			hint: item.href,
 			keywords: `${item.name} ${item.id} ${item.href}`,
-			icon: navIcons[item.id],
+			accentClass: navMeta[item.id].accent,
+			icon: navMeta[item.id].icon,
 			onSelect: () => {
 				router.push(item.href);
 				close();
@@ -116,26 +134,19 @@ export function CommandPalette() {
 			{
 				id: 'action-copy-email',
 				group: 'actions',
-				label: copiedEmail ? t.command.copiedEmail : t.command.copyEmail,
+				label: t.command.copyEmail,
 				hint: siteConfig.email,
 				keywords: 'email mail contact contato copiar copy',
-				icon: copiedEmail ? (
-					<Check className="h-4 w-4 text-emerald-500" />
-				) : (
-					<Copy className="h-4 w-4" />
-				),
+				accentClass: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25',
+				icon: <Copy className="h-3.5 w-3.5" />,
 				onSelect: async () => {
 					try {
 						await navigator.clipboard.writeText(siteConfig.email);
-						setCopiedEmail(true);
-						window.setTimeout(() => {
-							setCopiedEmail(false);
-							close();
-						}, 900);
+						showToast(t.command.copiedEmail);
 					} catch {
 						window.location.href = `mailto:${siteConfig.email}`;
-						close();
 					}
+					close();
 				},
 			},
 			{
@@ -144,7 +155,8 @@ export function CommandPalette() {
 				label: t.command.downloadCv,
 				hint: siteConfig.cvByLocale[locale],
 				keywords: 'cv resume pdf download baixar curriculo',
-				icon: <Download className="h-4 w-4" />,
+				accentClass: 'bg-[#FF6363]/15 text-[#FF6363] border-[#FF6363]/25',
+				icon: <Download className="h-3.5 w-3.5" />,
 				onSelect: () => {
 					const link = document.createElement('a');
 					link.href = siteConfig.cvByLocale[locale];
@@ -152,6 +164,9 @@ export function CommandPalette() {
 					document.body.appendChild(link);
 					link.click();
 					link.remove();
+					showToast(
+						locale === 'en' ? 'Downloading English CV (PDF)' : 'Baixando currículo (PDF)'
+					);
 					close();
 				},
 			},
@@ -160,14 +175,22 @@ export function CommandPalette() {
 				group: 'actions',
 				label: t.command.toggleTheme,
 				keywords: 'theme dark light tema escuro claro',
+				accentClass: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
 				icon: (
 					<>
-						<Sun className="hidden h-4 w-4 dark:block" />
-						<Moon className="block h-4 w-4 dark:hidden" />
+						<Sun className="hidden h-3.5 w-3.5 dark:block" />
+						<Moon className="block h-3.5 w-3.5 dark:hidden" />
 					</>
 				),
 				onSelect: () => {
+					const next = theme === 'dark' ? 'light' : 'dark';
 					toggleTheme();
+					showToast(
+						locale === 'en'
+							? `Theme switched to ${next}`
+							: `Tema alterado para ${next === 'dark' ? 'escuro' : 'claro'}`,
+						'info'
+					);
 					close();
 				},
 			},
@@ -175,11 +198,17 @@ export function CommandPalette() {
 				id: 'action-toggle-locale',
 				group: 'actions',
 				label: t.command.switchLanguage,
-				hint: locale === 'en' ? 'PT' : 'EN',
+				shortcut: [locale === 'en' ? 'PT' : 'EN'],
 				keywords: 'language idioma english portugues en pt',
-				icon: <Languages className="h-4 w-4" />,
+				accentClass: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
+				icon: <Languages className="h-3.5 w-3.5" />,
 				onSelect: () => {
+					const next = locale === 'en' ? 'pt' : 'en';
 					toggleLocale();
+					showToast(
+						next === 'pt' ? 'Idioma alterado para Português' : 'Switched to English',
+						'info'
+					);
 					close();
 				},
 			},
@@ -192,7 +221,8 @@ export function CommandPalette() {
 				label: 'GitHub',
 				hint: '@JhonatanMedeiros',
 				keywords: 'github code repos open source',
-				icon: <GitHubIcon className="h-4 w-4" />,
+				accentClass: 'bg-zinc-500/15 text-foreground border-border-strong',
+				icon: <GitHubIcon className="h-3.5 w-3.5" />,
 				onSelect: () => {
 					window.open(siteConfig.social.github, '_blank', 'noopener,noreferrer');
 					close();
@@ -204,7 +234,8 @@ export function CommandPalette() {
 				label: 'LinkedIn',
 				hint: 'jhonatan-hardt-de-medeiros',
 				keywords: 'linkedin career profile',
-				icon: <LinkedInIcon className="h-4 w-4" />,
+				accentClass: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
+				icon: <LinkedInIcon className="h-3.5 w-3.5" />,
 				onSelect: () => {
 					window.open(siteConfig.social.linkedin, '_blank', 'noopener,noreferrer');
 					close();
@@ -216,7 +247,8 @@ export function CommandPalette() {
 				label: 'Mercado Livre — Lego Platform',
 				hint: '/projects',
 				keywords: 'mercado livre meli lego warehouse',
-				icon: <Briefcase className="h-4 w-4" />,
+				accentClass: 'bg-[#FF6363]/15 text-[#FF6363] border-[#FF6363]/25',
+				icon: <Briefcase className="h-3.5 w-3.5" />,
 				onSelect: () => {
 					router.push('/projects');
 					close();
@@ -225,7 +257,7 @@ export function CommandPalette() {
 		];
 
 		return [...navCommands, ...actionCommands, ...linkCommands];
-	}, [close, copiedEmail, locale, router, t, toggleLocale, toggleTheme]);
+	}, [close, locale, router, showToast, t, theme, toggleLocale, toggleTheme]);
 
 	const filtered = useMemo(() => {
 		const trimmed = query.trim().toLowerCase();
@@ -275,22 +307,23 @@ export function CommandPalette() {
 					exit={{ opacity: 0 }}
 					transition={{ duration: 0.16 }}
 					onClick={close}
-					className="no-print fixed inset-0 z-[60] flex items-start justify-center bg-black/55 px-4 pt-[14vh] backdrop-blur-sm"
+					className="no-print fixed inset-0 z-[60] flex items-start justify-center bg-black/60 px-4 pt-[13vh] backdrop-blur-md"
 				>
 					<motion.div
 						role="dialog"
 						aria-modal="true"
 						aria-label={t.nav.openCommandPalette}
-						initial={{ opacity: 0, scale: 0.97, y: -8 }}
+						initial={{ opacity: 0, scale: 0.96, y: -10 }}
 						animate={{ opacity: 1, scale: 1, y: 0 }}
-						exit={{ opacity: 0, scale: 0.97, y: -8 }}
+						exit={{ opacity: 0, scale: 0.96, y: -10 }}
 						transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
 						onClick={(event) => event.stopPropagation()}
 						onKeyDown={handleKeyDown}
-						className="w-full max-w-lg overflow-hidden rounded-2xl border border-border-strong bg-surface shadow-2xl"
+						className="ray-glass w-full max-w-xl overflow-hidden rounded-2xl border border-border-strong shadow-2xl"
 					>
+						{/* Top input */}
 						<div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
-							<Search className="h-4 w-4 shrink-0 text-subtle" />
+							<Search className="h-4 w-4 shrink-0 text-accent" />
 							<input
 								ref={inputRef}
 								type="text"
@@ -302,12 +335,11 @@ export function CommandPalette() {
 								placeholder={t.command.placeholder}
 								className="w-full bg-transparent text-sm text-foreground placeholder:text-subtle focus:outline-none"
 							/>
-							<kbd className="rounded border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[10px] text-subtle">
-								ESC
-							</kbd>
+							<kbd className="ray-kbd">ESC</kbd>
 						</div>
 
-						<div className="max-h-[340px] overflow-y-auto p-2">
+						{/* Results */}
+						<div className="ray-scroll max-h-[360px] overflow-y-auto p-2">
 							{filtered.length === 0 ? (
 								<p className="py-10 text-center text-sm text-muted">{t.command.empty}</p>
 							) : (
@@ -331,25 +363,40 @@ export function CommandPalette() {
 																type="button"
 																onMouseEnter={() => setActiveIndex(globalIndex)}
 																onClick={item.onSelect}
-																className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
+																className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
 																	isSelected
 																		? 'bg-surface-muted text-foreground'
 																		: 'text-muted hover:text-foreground'
 																}`}
 															>
 																<span className="flex items-center gap-2.5">
-																	<span className="text-subtle">{item.icon}</span>
+																	<span
+																		className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${item.accentClass}`}
+																	>
+																		{item.icon}
+																	</span>
 																	<span className="font-medium">{item.label}</span>
 																</span>
-																{item.hint && (
-																	<span className="flex items-center gap-1 font-mono text-[11px] text-subtle">
-																		<span className="max-w-[160px] truncate">
-																			{item.hint}
-																		</span>
-																		{item.group === 'links' && (
-																			<ArrowUpRight className="h-3 w-3" />
-																		)}
+
+																{item.shortcut ? (
+																	<span className="flex items-center gap-1">
+																		{item.shortcut.map((key) => (
+																			<kbd key={key} className="ray-kbd">
+																				{key}
+																			</kbd>
+																		))}
 																	</span>
+																) : (
+																	item.hint && (
+																		<span className="flex items-center gap-1 font-mono text-[11px] text-subtle">
+																			<span className="max-w-[170px] truncate">
+																				{item.hint}
+																			</span>
+																			{item.group === 'links' && (
+																				<ArrowUpRight className="h-3 w-3" />
+																			)}
+																		</span>
+																	)
 																)}
 															</button>
 														</li>
@@ -362,12 +409,25 @@ export function CommandPalette() {
 							)}
 						</div>
 
+						{/* Raycast-style bottom action strip */}
 						<div className="flex items-center justify-between border-t border-border bg-surface-muted/40 px-4 py-2 font-mono text-[11px] text-subtle">
-							<div className="flex items-center gap-3">
-								<span>↑↓ {t.command.hintNavigate}</span>
-								<span>↵ {t.command.hintSelect}</span>
+							<div className="flex items-center gap-2">
+								<span className="flex h-4 w-4 items-center justify-center rounded bg-accent/15 text-[9px] font-semibold text-accent">
+									JM
+								</span>
+								<span>{siteConfig.name}</span>
 							</div>
-							<span>ESC {t.command.hintClose}</span>
+							<div className="flex items-center gap-3">
+								<span className="inline-flex items-center gap-1">
+									<kbd className="ray-kbd">↑</kbd>
+									<kbd className="ray-kbd">↓</kbd>
+									<span>{t.command.hintNavigate}</span>
+								</span>
+								<span className="inline-flex items-center gap-1">
+									<kbd className="ray-kbd">↵</kbd>
+									<span>{t.command.hintSelect}</span>
+								</span>
+							</div>
 						</div>
 					</motion.div>
 				</motion.div>

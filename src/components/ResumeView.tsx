@@ -1,6 +1,7 @@
 'use client';
 
 import { Award, Download, GraduationCap, Printer } from 'lucide-react';
+import { SpotlightCard } from '@/components/SpotlightCard';
 import { Reveal } from '@/components/Motion';
 import { useLocale } from '@/components/LocaleProvider';
 import { siteConfig } from '@/data/site';
@@ -28,7 +29,7 @@ export function ResumeView() {
 			<Reveal>
 				<header className="no-print flex flex-col justify-between gap-6 border-b border-border pb-10 sm:flex-row sm:items-end">
 					<div>
-						<p className="font-mono text-xs uppercase tracking-widest text-subtle">
+						<p className="font-mono text-xs uppercase tracking-widest text-accent">
 							{t.resume.eyebrow}
 						</p>
 						<h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
@@ -41,7 +42,7 @@ export function ResumeView() {
 						<button
 							type="button"
 							onClick={() => window.print()}
-							className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+							className="ray-glass inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border-strong px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
 						>
 							<Printer className="h-4 w-4 text-muted" />
 							<span>{t.resume.printButton}</span>
@@ -50,7 +51,7 @@ export function ResumeView() {
 						<a
 							href={siteConfig.cvByLocale[locale]}
 							download
-							className="inline-flex items-center justify-center gap-2 rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+							className="inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
 						>
 							<Download className="h-4 w-4" />
 							<span>{t.resume.downloadPdf}</span>
@@ -74,19 +75,19 @@ export function ResumeView() {
 								aria-hidden="true"
 								className={`absolute -left-[29px] top-6 flex h-3 w-3 items-center justify-center rounded-full border sm:-left-[37px] ${
 									exp.current
-										? 'border-emerald-500/40 bg-emerald-500/20'
+										? 'border-accent/40 bg-accent-soft'
 										: 'border-border-strong bg-background'
 								}`}
 							>
 								<span
 									className={`h-1.5 w-1.5 rounded-full ${
-										exp.current ? 'bg-emerald-500' : 'bg-subtle'
+										exp.current ? 'bg-accent' : 'bg-subtle'
 									}`}
 								/>
 							</span>
 
 							<Reveal delay={0.06 * (index + 1)}>
-								<article className="rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-border-strong print:p-4">
+								<SpotlightCard as="article" className="p-6 print:p-4">
 									<div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
 										<div>
 											<div className="flex flex-wrap items-center gap-2">
@@ -94,7 +95,7 @@ export function ResumeView() {
 													{exp.company}
 												</h3>
 												{exp.current && (
-													<span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+													<span className="rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
 														{t.resume.currentBadge}
 													</span>
 												)}
@@ -146,7 +147,7 @@ export function ResumeView() {
 											))}
 										</ul>
 									)}
-								</article>
+								</SpotlightCard>
 							</Reveal>
 						</li>
 					))}
@@ -160,24 +161,26 @@ export function ResumeView() {
 						{t.resume.educationHeading}
 					</h2>
 
-					<div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 sm:flex-row sm:items-center print:mt-3 print:p-4">
-						<div className="flex items-start gap-4">
-							<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-foreground">
-								<GraduationCap className="h-5 w-5" />
+					<SpotlightCard className="mt-6 p-6 print:mt-3 print:p-4">
+						<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+							<div className="flex items-start gap-4">
+								<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-muted text-foreground">
+									<GraduationCap className="h-5 w-5" />
+								</div>
+								<div>
+									<h3 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+										{t.resume.education.institution}
+									</h3>
+									<p className="mt-0.5 text-sm text-muted">
+										{t.resume.education.degree}
+									</p>
+								</div>
 							</div>
-							<div>
-								<h3 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
-									{t.resume.education.institution}
-								</h3>
-								<p className="mt-0.5 text-sm text-muted">
-									{t.resume.education.degree}
-								</p>
-							</div>
+							<span className="font-mono text-xs text-subtle sm:shrink-0">
+								{t.resume.education.period}
+							</span>
 						</div>
-						<span className="font-mono text-xs text-subtle sm:shrink-0">
-							{t.resume.education.period}
-						</span>
-					</div>
+					</SpotlightCard>
 				</Reveal>
 			</section>
 
@@ -193,12 +196,14 @@ export function ResumeView() {
 					{t.resume.certifications.map((cert, index) => (
 						<li key={cert}>
 							<Reveal delay={0.05 * (index + 1)}>
-								<div className="flex h-full items-start gap-3 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-border-strong print:p-3.5">
-									<Award className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-									<span className="text-sm font-medium leading-snug text-foreground">
-										{cert}
-									</span>
-								</div>
+								<SpotlightCard className="h-full p-5 print:p-3.5">
+									<div className="flex items-start gap-3">
+										<Award className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+										<span className="text-sm font-medium leading-snug text-foreground">
+											{cert}
+										</span>
+									</div>
+								</SpotlightCard>
 							</Reveal>
 						</li>
 					))}

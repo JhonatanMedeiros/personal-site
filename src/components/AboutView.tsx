@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Briefcase, Globe, MapPin } from 'lucide-react';
 import { CopyEmailButton } from '@/components/CopyEmailButton';
+import { SpotlightCard } from '@/components/SpotlightCard';
 import { Reveal } from '@/components/Motion';
 import { useLocale } from '@/components/LocaleProvider';
 import { siteConfig } from '@/data/site';
@@ -16,7 +17,7 @@ export function AboutView() {
 			{/* Page header */}
 			<Reveal>
 				<header className="border-b border-border pb-10">
-					<p className="font-mono text-xs uppercase tracking-widest text-subtle">
+					<p className="font-mono text-xs uppercase tracking-widest text-accent">
 						{t.about.eyebrow}
 					</p>
 					<h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
@@ -33,7 +34,7 @@ export function AboutView() {
 				<div className="md:col-span-5">
 					<Reveal delay={0.08}>
 						<div className="space-y-4 md:sticky md:top-24">
-							<div className="overflow-hidden rounded-2xl border border-border bg-surface p-2">
+							<SpotlightCard className="p-2">
 								<div className="relative aspect-square w-full overflow-hidden rounded-xl bg-surface-muted">
 									<Image
 										src={siteConfig.profileImage}
@@ -44,12 +45,12 @@ export function AboutView() {
 										className="object-cover object-center"
 									/>
 								</div>
-							</div>
+							</SpotlightCard>
 
-							<div className="rounded-2xl border border-border bg-surface p-5">
+							<SpotlightCard className="p-5">
 								<dl className="space-y-3.5 text-sm">
 									<div className="flex items-start gap-3">
-										<Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-subtle" />
+										<Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
 										<div>
 											<dt className="font-mono text-[11px] uppercase tracking-wider text-subtle">
 												{t.about.currentRoleLabel}
@@ -87,7 +88,7 @@ export function AboutView() {
 										</div>
 									</div>
 								</dl>
-							</div>
+							</SpotlightCard>
 						</div>
 					</Reveal>
 				</div>
@@ -105,7 +106,7 @@ export function AboutView() {
 						<div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-8">
 							<Link
 								href="/resume"
-								className="group inline-flex items-center gap-2 rounded-lg bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+								className="group inline-flex items-center gap-2 rounded-xl bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
 							>
 								<span>{t.about.exploreResume}</span>
 								<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -119,7 +120,7 @@ export function AboutView() {
 			{/* Categorized skills */}
 			<section className="border-t border-border pt-12">
 				<Reveal>
-					<p className="font-mono text-xs uppercase tracking-widest text-subtle">
+					<p className="font-mono text-xs uppercase tracking-widest text-accent">
 						{t.about.stackEyebrow}
 					</p>
 					<h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
@@ -130,7 +131,7 @@ export function AboutView() {
 				<div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
 					{t.about.skillGroups.map((group, index) => (
 						<Reveal key={group.category} delay={0.06 * (index + 1)}>
-							<div className="h-full rounded-2xl border border-border bg-surface p-6">
+							<SpotlightCard className="h-full p-6">
 								<h3 className="font-mono text-xs font-medium uppercase tracking-wider text-subtle">
 									{group.category}
 								</h3>
@@ -144,7 +145,7 @@ export function AboutView() {
 										</li>
 									))}
 								</ul>
-							</div>
+							</SpotlightCard>
 						</Reveal>
 					))}
 				</div>
